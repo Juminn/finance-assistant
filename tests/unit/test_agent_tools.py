@@ -61,3 +61,50 @@ def test_신용대출_도구는_인증_없이도_결과를_반환한다(keyed_se
 
     assert "가은행" in result
     assert "5.50" in result
+
+
+@respx.mock
+def test_신용대출_도구는_고른_종류만_비교한다(keyed_settings: None) -> None:
+    rows = [("A", "가은행", "1", 5.5), ("K", "가카드", "3", 13.1)]
+    payload: dict[str, Any] = {
+        "result": {
+            "err_cd": "000",
+            "max_page_no": 1,
+            "baseList": [
+                {
+                    "dcls_month": "202612",
+                    "fin_co_no": company,
+                    "fin_prdt_cd": "P1",
+                    "kor_co_nm": bank,
+                    "fin_prdt_nm": "대출",
+                    "crdt_prdt_type": type_code,
+                }
+                for company, bank, type_code, _ in rows
+            ],
+            "optionList": [
+                {
+                    "fin_co_no": company,
+                    "fin_prdt_cd": "P1",
+                    "crdt_prdt_type": type_code,
+                    "crdt_lend_rate_type": "A",
+                    "crdt_grad_avg": rate,
+                }
+                for company, _, type_code, rate in rows
+            ],
+        }
+    }
+    respx.get(CREDIT_URL).mock(return_value=httpx.Response(200, json=payload))
+
+    result = compare_credit_loans.invoke({"loan_type": "카드론"})
+
+    assert "가카드" in result
+    assert "가은행" not in result
+
+
+def test_신용대출_도구는_고를_수_있는_종류를_모델에_알려준다() -> None:
+    assert compare_credit_loans.args["loan_type"]["enum"] == [
+        "전체",
+        "일반신용대출",
+        "마이너스통장",
+        "카드론",
+    ]
