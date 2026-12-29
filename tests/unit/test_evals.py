@@ -4,7 +4,17 @@ import pytest
 from langchain_core.messages import AIMessage, HumanMessage
 
 import evals.run_evals as run_evals
-from evals.run_evals import EvalRecord, configure_tracing, evaluate, load_golden, to_messages
+from evals.run_evals import (
+    GOLDEN_PATH,
+    HOLDOUT_PATH,
+    EvalRecord,
+    configure_tracing,
+    dataset_path,
+    evaluate,
+    load_golden,
+    print_wrong,
+    to_messages,
+)
 
 
 def test_골든셋_파일을_로드한다() -> None:
@@ -35,6 +45,38 @@ def test_골든셋에_멀티턴_문항이_들어있다() -> None:
         assert all(
             turn["role"] in ("user", "assistant") and turn["content"] for turn in record.history
         )
+
+
+def test_확인용_묶음은_골든셋과_같은_형식이고_문항이_겹치지_않는다() -> None:
+    # 겹치면 프롬프트를 다듬을 때 이미 본 문항이 되어 과적합을 잡지 못한다
+    def key(record: EvalRecord) -> str:
+        return "".join(ch for ch in record.question if ch.isalnum())
+
+    holdout = load_golden(HOLDOUT_PATH)
+    assert len(holdout) >= 100
+    assert {r.intent for r in holdout} == {"deposit", "loan", "general", "out_of_scope"}
+    assert {r.tier for r in holdout} == {"core", "boundary"}
+    keys = [key(r) for r in holdout]
+    assert len(set(keys)) == len(keys)
+    assert set(keys).isdisjoint(key(r) for r in load_golden())
+
+
+def test_holdout_플래그가_있을_때만_확인용_묶음을_고른다() -> None:
+    assert dataset_path([]) == GOLDEN_PATH
+    assert dataset_path(["--trace"]) == GOLDEN_PATH
+    assert dataset_path(["--trace", "--holdout"]) == HOLDOUT_PATH
+
+
+def test_확인용_묶음의_오답은_건수만_출력한다(capsys: pytest.CaptureFixture[str]) -> None:
+    # 틀린 문항을 보고 프롬프트를 고치면 그 순간 확인용이 아니게 된다
+    report = evaluate([EvalRecord("카드 대출 금리", "loan")], classify=lambda r: "general")
+    print_wrong(report, holdout=True)
+    hidden = capsys.readouterr().out
+    assert "1건" in hidden
+    assert "카드 대출 금리" not in hidden
+
+    print_wrong(report, holdout=False)
+    assert "카드 대출 금리" in capsys.readouterr().out
 
 
 def test_이력은_역할에_맞는_대화_메시지로_변환된다() -> None:

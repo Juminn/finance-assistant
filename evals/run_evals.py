@@ -2,6 +2,7 @@
 
 실행: uv run python evals/run_evals.py
 프롬프트나 그래프 구조를 바꾸면 반드시 로컬에서 실행해 정확도 회귀를 확인한다.
+--holdout을 붙이면 골든셋 대신 튜닝에 쓰지 않는 확인용 묶음을 채점한다.
 (실제 LLM을 호출하므로 CI에서는 돌리지 않는다.)
 
 기본으로는 LangSmith에 트레이싱하지 않는다 (문항 수만큼 트레이스가 쌓여 무료 한도를 잡아먹는다).
@@ -26,7 +27,9 @@ if TYPE_CHECKING:
     from langchain_core.messages import AnyMessage
 
 CORE_THRESHOLD = 0.9
-_GOLDEN_PATH = Path(__file__).parent / "golden.jsonl"
+GOLDEN_PATH = Path(__file__).parent / "golden.jsonl"
+# 프롬프트를 고칠 때 보지 않는 문항 묶음 — 골든셋에 과적합됐는지 여기서 확인한다
+HOLDOUT_PATH = Path(__file__).parent / "holdout.jsonl"
 _INTENTS = ("deposit", "loan", "general", "out_of_scope")
 
 
@@ -98,7 +101,7 @@ class EvalReport:
         )
 
 
-def load_golden(path: Path = _GOLDEN_PATH) -> list[EvalRecord]:
+def load_golden(path: Path = GOLDEN_PATH) -> list[EvalRecord]:
     records: list[EvalRecord] = []
     for line in path.read_text(encoding="utf-8").splitlines():
         if not line.strip():
@@ -154,6 +157,22 @@ def _print_breakdown(report: EvalReport) -> None:
             print(f"    {intent:9s} {part.accuracy:6.1%} ({part.correct}/{part.total})")
 
 
+def print_wrong(report: EvalReport, *, holdout: bool) -> None:
+    """오답을 출력한다. 확인용 묶음은 문항을 보고 프롬프트를 고치지 않도록 건수만 알린다."""
+    if not report.wrong:
+        return
+    if holdout:
+        print(f"\n오답 {len(report.wrong)}건 (확인용 묶음이라 문항은 출력하지 않음)")
+        return
+    print("\n오답")
+    for w in sorted(report.wrong, key=lambda x: x.tier):
+        print(f"  [{w.tier}] {w.question!r}: 예상 {w.expected} → 실제 {w.actual}")
+
+
+def dataset_path(argv: list[str]) -> Path:
+    return HOLDOUT_PATH if "--holdout" in argv else GOLDEN_PATH
+
+
 def configure_tracing(argv: list[str]) -> bool:
     """--trace면 이 실행만 트레이싱을 켜고, 아니면 셸·IDE가 올려둔 값이 있어도 끈다."""
     if "--trace" in argv:
@@ -169,21 +188,21 @@ def configure_tracing(argv: list[str]) -> bool:
 def main() -> int:
     from app.core.config import get_settings
 
-    configure_tracing(sys.argv[1:])
+    argv = sys.argv[1:]
+    configure_tracing(argv)
+    path = dataset_path(argv)
+    holdout = path == HOLDOUT_PATH
 
     if not get_settings().openai_api_key:
         print("OPENAI_API_KEY가 .env에 없어 eval을 실행할 수 없습니다.")
         return 1
 
-    records = load_golden()
-    print(f"골든셋 {len(records)}건 평가 중...")
+    records = load_golden(path)
+    print(f"{'확인용 묶음' if holdout else '골든셋'} {len(records)}건 평가 중...")
     report = evaluate(records, classify=_classify_with_llm)
     _print_breakdown(report)
 
-    if report.wrong:
-        print("\n오답")
-        for w in sorted(report.wrong, key=lambda x: x.tier):
-            print(f"  [{w.tier}] {w.question!r}: 예상 {w.expected} → 실제 {w.actual}")
+    print_wrong(report, holdout=holdout)
 
     core = report.subset(tier="core")
     if core.accuracy < CORE_THRESHOLD:

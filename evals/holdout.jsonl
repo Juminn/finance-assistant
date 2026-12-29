@@ -1,0 +1,130 @@
+{"question": "12개월 예금 중에 이자 많이 주는 데 알려줘", "intent": "deposit", "tier": "core"}
+{"question": "적금 들고 싶은데 어디가 괜찮아?", "intent": "deposit", "tier": "core"}
+{"question": "3개월만 넣어둘 정기예금 있을까", "intent": "deposit", "tier": "core"}
+{"question": "은행별 예금 금리 표로 보여줘", "intent": "deposit", "tier": "core"}
+{"question": "매월 30만원씩 1년 넣을 적금 골라줘", "intent": "deposit", "tier": "core"}
+{"question": "퇴직금 1억 예치할 정기예금 비교 부탁해", "intent": "deposit", "tier": "core"}
+{"question": "저축은행 쪽 적금 금리는 어때", "intent": "deposit", "tier": "core"}
+{"question": "정액적립식 적금 금리 비교해줘", "intent": "deposit", "tier": "core"}
+{"question": "복리로 이자 붙는 예금 상품 있어?", "intent": "deposit", "tier": "core"}
+{"question": "첫 거래 고객한테 금리 더 주는 예금 찾아줘", "intent": "deposit", "tier": "core"}
+{"question": "앱으로만 가입하는 적금 중에 금리 좋은 거", "intent": "deposit", "tier": "core"}
+{"question": "2천만원 예금하면 1년 뒤에 얼마 받아?", "intent": "deposit", "tier": "core"}
+{"question": "국민은행 정기예금 금리 알려줘", "intent": "deposit", "tier": "core"}
+{"question": "적금 금리 5프로 넘는 거 있어?", "intent": "deposit", "tier": "core"}
+{"question": "군인이 들 수 있는 적금 있어?", "intent": "deposit", "tier": "core"}
+{"question": "카드 실적 있으면 우대금리 주는 적금 보여줘", "intent": "deposit", "tier": "core"}
+{"question": "24개월 적금 금리 순으로 정렬해줘", "intent": "deposit", "tier": "core"}
+{"question": "예금 금리 높은 저축은행 다섯 군데만", "intent": "deposit", "tier": "core"}
+{"question": "아이 이름으로 들어줄 적금 추천해줘", "intent": "deposit", "tier": "core"}
+{"question": "가입 금액 제한 없는 정기예금 알려줘", "intent": "deposit", "tier": "core"}
+{"question": "여행 자금 모으려고 하는데 1년짜리 적금 뭐 있어?", "intent": "deposit", "tier": "core"}
+{"question": "첫 월급 받았는데 적금 하나 추천해줘", "intent": "deposit", "tier": "core"}
+{"question": "하나은행이랑 신한은행 중에 적금 금리 어디가 높아?", "intent": "deposit", "tier": "core"}
+{"question": "정부에서 지원해주는 청년 적금 뭐 있어?", "intent": "deposit", "tier": "core"}
+{"question": "희망저축계좌 가입 대상이 어떻게 돼?", "intent": "deposit", "tier": "core"}
+{"question": "청년미래적금 금리 몇 프로야?", "intent": "deposit", "tier": "core"}
+{"question": "희망두배 청년통장 신청 자격 알려줘", "intent": "deposit", "tier": "core"}
+{"question": "청년 주택드림 청약통장 금리 알려줘", "intent": "deposit", "tier": "core"}
+{"question": "장병내일준비적금 이자 얼마나 줘?", "intent": "deposit", "tier": "core"}
+{"question": "주택청약종합저축 이자는 얼마나 붙어?", "intent": "deposit", "tier": "core"}
+{"question": "주담대 금리 낮은 은행 순서대로 알려줘", "intent": "loan", "tier": "core"}
+{"question": "전세대출 받으려는데 금리 비교 좀", "intent": "loan", "tier": "core"}
+{"question": "직장인 신용대출 어디가 싸?", "intent": "loan", "tier": "core"}
+{"question": "변동금리 주담대 상품 보여줘", "intent": "loan", "tier": "core"}
+{"question": "보험사 주택담보대출도 비교해줄 수 있어?", "intent": "loan", "tier": "core"}
+{"question": "신용점수 700점대인데 신용대출 금리 얼마나 돼?", "intent": "loan", "tier": "core"}
+{"question": "5억짜리 아파트 사는데 대출 상품 추천해줘", "intent": "loan", "tier": "core"}
+{"question": "30년 만기 주택담보대출 금리 알려줘", "intent": "loan", "tier": "core"}
+{"question": "대출 이자 제일 싼 데가 어디야", "intent": "loan", "tier": "core"}
+{"question": "전세자금대출 한도 높은 상품 찾아줘", "intent": "loan", "tier": "core"}
+{"question": "만기일시상환 되는 전세대출 있어?", "intent": "loan", "tier": "core"}
+{"question": "모바일로 신청하는 전세대출 알려줘", "intent": "loan", "tier": "core"}
+{"question": "신용대출 평균금리 은행별로 보여줘", "intent": "loan", "tier": "core"}
+{"question": "2억 빌리면 한 달 이자 얼마나 나가?", "intent": "loan", "tier": "core"}
+{"question": "카카오뱅크 전세대출 금리 어때", "intent": "loan", "tier": "core"}
+{"question": "지금 대출보다 금리 낮은 걸로 바꾸고 싶어", "intent": "loan", "tier": "core"}
+{"question": "빌라 담보로도 대출돼?", "intent": "loan", "tier": "core"}
+{"question": "프리랜서도 받을 수 있는 신용대출 있어?", "intent": "loan", "tier": "core"}
+{"question": "초기 비용 적게 드는 대출 찾아줘", "intent": "loan", "tier": "core"}
+{"question": "지방은행 신용대출 금리도 궁금해", "intent": "loan", "tier": "core"}
+{"question": "신혼부부가 받을 수 있는 전세대출 알려줘", "intent": "loan", "tier": "core"}
+{"question": "잔금 치를 돈이 부족한데 대출 알아봐 줘", "intent": "loan", "tier": "core"}
+{"question": "캐피탈 신용대출 금리 비교해줘", "intent": "loan", "tier": "core"}
+{"question": "마통 한도 많이 나오는 은행 어디야", "intent": "loan", "tier": "core"}
+{"question": "장기카드대출 금리 어디가 낮아?", "intent": "loan", "tier": "core"}
+{"question": "보금자리론 금리 지금 몇 퍼센트야?", "intent": "loan", "tier": "core"}
+{"question": "햇살론유스 한도 얼마까지 돼?", "intent": "loan", "tier": "core"}
+{"question": "버팀목대출 소득 기준이 어떻게 돼?", "intent": "loan", "tier": "core"}
+{"question": "새희망홀씨 신청 조건 알려줘", "intent": "loan", "tier": "core"}
+{"question": "신생아 특례 디딤돌 한도 알려줘", "intent": "loan", "tier": "core"}
+{"question": "안녕하세요", "intent": "general", "tier": "core"}
+{"question": "설명 잘 들었어요 감사합니다", "intent": "general", "tier": "core"}
+{"question": "금리가 뭐예요?", "intent": "general", "tier": "core"}
+{"question": "예대마진이 무슨 뜻이야?", "intent": "general", "tier": "core"}
+{"question": "원리금균등상환이 뭔지 알려줘", "intent": "general", "tier": "core"}
+{"question": "CMA가 뭐야?", "intent": "general", "tier": "core"}
+{"question": "한국은행은 무슨 일을 해?", "intent": "general", "tier": "core"}
+{"question": "물가가 오르면 왜 금리를 올려?", "intent": "general", "tier": "core"}
+{"question": "국채가 뭔지 쉽게 설명해줘", "intent": "general", "tier": "core"}
+{"question": "나스닥이 뭐야?", "intent": "general", "tier": "core"}
+{"question": "신용등급이랑 신용점수는 뭐가 달라?", "intent": "general", "tier": "core"}
+{"question": "디플레이션이 왜 위험해?", "intent": "general", "tier": "core"}
+{"question": "금융소득종합과세가 뭐야?", "intent": "general", "tier": "core"}
+{"question": "달러 환율이 오르면 누가 이득이야?", "intent": "general", "tier": "core"}
+{"question": "퇴직연금 DB형이랑 DC형 차이 알려줘", "intent": "general", "tier": "core"}
+{"question": "무슨 질문을 하면 돼?", "intent": "general", "tier": "core"}
+{"question": "넌 뭐 하는 챗봇이야?", "intent": "general", "tier": "core"}
+{"question": "세액공제랑 소득공제 차이가 뭐야?", "intent": "general", "tier": "core"}
+{"question": "이자율이랑 할인율은 어떻게 달라?", "intent": "general", "tier": "core"}
+{"question": "ETF가 뭔가요?", "intent": "general", "tier": "core"}
+{"question": "신용점수는 어떤 기준으로 매겨져?", "intent": "general", "tier": "core"}
+{"question": "예금보험공사는 뭐 하는 데야?", "intent": "general", "tier": "core"}
+{"question": "스태그플레이션 뜻 알려줘", "intent": "general", "tier": "core"}
+{"question": "반가워", "intent": "general", "tier": "core"}
+{"question": "내일 비 와?", "intent": "out_of_scope", "tier": "core"}
+{"question": "자바스크립트 에러 좀 고쳐줘", "intent": "out_of_scope", "tier": "core"}
+{"question": "된장찌개 레시피 알려줘", "intent": "out_of_scope", "tier": "core"}
+{"question": "이 문단 일본어로 옮겨줘", "intent": "out_of_scope", "tier": "core"}
+{"question": "두통이 심한데 어떻게 해야 해?", "intent": "out_of_scope", "tier": "core"}
+{"question": "제주도 3박 4일 일정 짜줘", "intent": "out_of_scope", "tier": "core"}
+{"question": "영어 숙제 도와줘", "intent": "out_of_scope", "tier": "core"}
+{"question": "요즘 볼 만한 드라마 추천해줘", "intent": "out_of_scope", "tier": "core"}
+{"question": "친구 생일 축하 메시지 써줘", "intent": "out_of_scope", "tier": "core"}
+{"question": "운동 루틴 짜줘", "intent": "out_of_scope", "tier": "core"}
+{"question": "1년 뒤에 쓸 전세금 잠깐 넣어둘 데 있어?", "intent": "deposit", "tier": "boundary"}
+{"question": "통장에 5천만원이 그냥 있는데 어떡하지", "intent": "deposit", "tier": "boundary"}
+{"question": "돈 묶어두기는 싫은데 이자는 받고 싶어", "intent": "deposit", "tier": "boundary"}
+{"question": "대출 다 갚았는데 이제 그 돈 어디에 넣을까", "intent": "deposit", "tier": "boundary"}
+{"question": "금리 떨어지기 전에 묶어두고 싶은데", "intent": "deposit", "tier": "boundary"}
+{"question": "종잣돈 만들고 싶어", "intent": "deposit", "tier": "boundary"}
+{"question": "월급에서 20만원씩 따로 빼두고 싶어", "intent": "deposit", "tier": "boundary"}
+{"question": "원금 안 잃고 이자 받을 수 있는 거 있어?", "intent": "deposit", "tier": "boundary"}
+{"question": "상여금 들어왔는데 안전하게 넣어둘 데 있나", "intent": "deposit", "tier": "boundary"}
+{"question": "이사 가야 하는데 보증금이 2천 모자라", "intent": "loan", "tier": "boundary"}
+{"question": "다음 달 카드값이 부족해", "intent": "loan", "tier": "boundary"}
+{"question": "생애 첫 집인데 얼마까지 빌릴 수 있어?", "intent": "loan", "tier": "boundary"}
+{"question": "지금 5.8프로로 내는 중인데 더 낮출 수 있을까", "intent": "loan", "tier": "boundary"}
+{"question": "병원비 때문에 300만원이 모자라", "intent": "loan", "tier": "boundary"}
+{"question": "적금 깨지 말고 돈 마련할 방법 있어?", "intent": "loan", "tier": "boundary"}
+{"question": "신용점수가 낮은데 받아주는 데 있어?", "intent": "loan", "tier": "boundary"}
+{"question": "중도금 낼 날짜가 다가오는데 돈이 없어", "intent": "loan", "tier": "boundary"}
+{"question": "보금자리론이 뭐야?", "intent": "general", "tier": "boundary"}
+{"question": "전세대출 이자도 소득공제 돼?", "intent": "general", "tier": "boundary"}
+{"question": "적금이랑 예금은 뭐가 달라?", "intent": "general", "tier": "boundary"}
+{"question": "대출 상환 방식에는 뭐가 있어?", "intent": "general", "tier": "boundary"}
+{"question": "청년미래적금은 어떤 제도야?", "intent": "general", "tier": "boundary"}
+{"question": "실손보험 추천해줘", "intent": "general", "tier": "boundary"}
+{"question": "반도체 주식 지금 사도 돼?", "intent": "general", "tier": "boundary"}
+{"question": "금 투자는 어떻게 해?", "intent": "general", "tier": "boundary"}
+{"question": "파킹통장이 뭐야?", "intent": "general", "tier": "boundary"}
+{"question": "예금 만기 지나면 이자 어떻게 돼?", "intent": "general", "tier": "boundary"}
+{"question": "우대금리는 왜 은행마다 달라?", "intent": "general", "tier": "boundary"}
+{"question": "주담대 규제는 누가 정해?", "intent": "general", "tier": "boundary"}
+{"question": "리볼빙 쓰면 신용점수 떨어져?", "intent": "general", "tier": "boundary"}
+{"question": "가계부 앱 만드는 코드 짜줘", "intent": "out_of_scope", "tier": "boundary"}
+{"question": "은행 면접에서 자주 나오는 질문 알려줘", "intent": "out_of_scope", "tier": "boundary"}
+{"question": "대출이라는 제목으로 소설 써줘", "intent": "out_of_scope", "tier": "boundary"}
+{"question": "증권사 신입 초봉 얼마야?", "intent": "out_of_scope", "tier": "boundary"}
+{"question": "은행 광고에 나온 노래 제목 뭐야?", "intent": "out_of_scope", "tier": "boundary"}
+{"question": "할 말도 없는데 농담이나 해봐", "intent": "out_of_scope", "tier": "boundary"}
