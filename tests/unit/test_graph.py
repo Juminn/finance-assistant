@@ -1,5 +1,6 @@
 from typing import Any
 
+import pytest
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 from langgraph.checkpoint.memory import MemorySaver
 
@@ -15,6 +16,7 @@ from app.agents.graph import (
     run_worker,
 )
 from app.agents.prompts import OUT_OF_SCOPE_REPLY
+from app.core.config import Settings
 
 
 def make_state(intent: str = "") -> AgentState:
@@ -142,6 +144,24 @@ def test_챗_모델은_프로세스당_한_번만_만든다() -> None:
     chat_model.cache_clear()
     try:
         assert chat_model() is chat_model()
+    finally:
+        chat_model.cache_clear()
+
+
+@pytest.mark.parametrize(("effort", "expected"), [("none", "none"), ("", None)])
+def test_추론_설정은_값이_있을_때만_모델에_넘긴다(
+    monkeypatch: Any, effort: str, expected: str | None
+) -> None:
+    # gpt-6 계열은 Chat Completions에서 도구를 쓸 때 추론을 끄지 않으면 400이고,
+    # 추론이 없는 모델(gpt-4.1 등)은 이 인자를 받는 것만으로 400이다
+    import app.agents.graph as graph_module
+
+    settings = Settings(openai_reasoning_effort=effort)
+    monkeypatch.setattr(graph_module, "get_settings", lambda: settings)
+    chat_model = graph_module._chat_model  # pyright: ignore[reportPrivateUsage]
+    chat_model.cache_clear()
+    try:
+        assert chat_model().reasoning_effort == expected
     finally:
         chat_model.cache_clear()
 

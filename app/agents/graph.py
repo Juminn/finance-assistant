@@ -100,6 +100,7 @@ def _chat_model() -> ChatOpenAI:
     # 키가 없어도 그래프 구축은 가능해야 한다 (실 호출 시점에만 실패)
     return ChatOpenAI(
         model=settings.openai_model,
+        reasoning_effort=settings.openai_reasoning_effort or None,
         api_key=SecretStr(settings.openai_api_key or "missing"),
     )
 
@@ -147,7 +148,7 @@ def out_of_scope(state: AgentState) -> dict[str, Any]:
     이유는 결정성이다 — 프롬프트로만 막으면 대화를 이어가며 설득당할 여지가
     남지만, 라우팅에서 끊은 거절은 말로 뒤집을 수 없다.
     분류용 router 호출은 어차피 도므로 토큰이 공짜가 되지는 않고,
-    답변 생성 호출 한 번(측정값 in 233 / out 427)을 아끼는 것이다.
+    답변 생성 호출 한 번(gpt-5-mini 측정값 in 233 / out 427)을 아끼는 것이다.
     """
     return {"messages": [AIMessage(OUT_OF_SCOPE_REPLY)]}
 
