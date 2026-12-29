@@ -14,7 +14,7 @@
 
 | 단위 테스트 | 통합 테스트 | 의도분류 골든셋 | 외부 데이터 소스 | 색인 상품 문서 | 에이전트 도구 |
 | :---: | :---: | :---: | :---: | :---: | :---: |
-| 210 | 6 | 114문항 | 4 | 1,964 (2026-09-03) | 6 |
+| 212 | 6 | 114문항 | 4 | 1,964 (2026-09-03) | 6 |
 
 <p align="center">
   <img src="docs/images/demo.png" alt="1년 정기예금 금리 비교 답변 화면" width="820">
@@ -101,7 +101,7 @@ flowchart LR
     end
 
     subgraph Ext["외부 API · 저장소"]
-        OAI[("OpenAI<br/>gpt-5-mini · text-embedding-3-small")]
+        OAI[("OpenAI<br/>gpt-6.1-terra · text-embedding-3-small")]
         FSS[("금감원 공시 오픈API")]
         PG[("PostgreSQL + pgvector<br/>대화이력 · 체크포인트 · 상품 임베딩<br/>(임베딩은 색인 배치가 채움 — 아래 파이프라인)")]
     end
@@ -193,7 +193,7 @@ tool-calling 루프가 돌며, 반복 상한은 따로 두지 않았습니다 (`
 | `general` | 분류 1회 + 답변 1회 | 없음 | 채팅 모델은 라이브러리 기본값 (별도 설정 없음) |
 | `deposit` · `loan` | 분류 1회 + 워커 루프 (도구 호출 라운드 수 + 1 — 한 라운드에 여러 도구를 병렬로 부를 수 있음) | 금감원 API 5개 권역 동시 조회 (httpx 10초) · 질의 임베딩 (OpenAI 10초, 재시도 1회) | 채팅 모델은 라이브러리 기본값 |
 
-분류 호출은 모든 경로에서 1회 돌므로 거절 경로가 아끼는 것은 답변 생성 1회분(실측 입력 233 /
+분류 호출은 모든 경로에서 1회 돌므로 거절 경로가 아끼는 것은 답변 생성 1회분(`gpt-5-mini` 실측 입력 233 /
 출력 427 토큰)입니다. 지연시간은 아직 측정하지 않았습니다. 모든 LLM 입력에 넘기는 대화 이력은
 사람·AI 텍스트 **최근 12개**로 제한하므로 세션이 길어져도 이력 때문에 입력이 커지지는 않습니다
 (메시지 개수 기준이라 토큰 상한은 아닙니다).
@@ -301,7 +301,7 @@ SQLAlchemy `pool_pre_ping`과 psycopg 풀의 `check_connection`으로 끊긴 커
 
 | 항목 | 내용 |
 | --- | --- |
-| 단위 테스트 | 210개 — 외부 HTTP는 `respx`로 mock, DB는 SQLite in-memory. 오프라인·10초 남짓에 완료 |
+| 단위 테스트 | 212개 — 외부 HTTP는 `respx`로 mock, DB는 SQLite in-memory. 오프라인·10초 남짓에 완료 |
 | 통합 테스트 | 6개 — 실 API·실 pgvector 대상, `-m integration`으로만 실행. 키·DB가 없으면 skip |
 | 의도분류 eval | 골든셋 114문항 (`core` 75 · `boundary` 39, 멀티턴 6). 로컬에서 수동 실행 (API 비용 때문에 CI 미포함). `core` 90% 미달 시 exit 1이지만 머지 조건으로 강제하지는 않음 |
 | 정적 검사 | `ruff` (E·F·W·I·UP·B·SIM·C4·RUF), `pyright` (strict 모드, `pyproject.toml` 설정) |
@@ -375,7 +375,8 @@ uv run uvicorn app.api.main:app --reload --reload-dir app --reload-dir web
 
 | 변수 | 필수 | 설명 |
 | --- | --- | --- |
-| `OPENAI_API_KEY` | ✅ | 의도분류·워커·임베딩에 사용. 채팅 모델은 `OPENAI_MODEL`(기본 `gpt-5-mini`), 임베딩 모델은 `text-embedding-3-small` 고정 |
+| `OPENAI_API_KEY` | ✅ | 의도분류·워커·임베딩에 사용. 채팅 모델은 `OPENAI_MODEL`(기본 `gpt-6.1-terra`), 임베딩 모델은 `text-embedding-3-small` 고정 |
+| `OPENAI_REASONING_EFFORT` | 선택 | 채팅 모델의 추론 강도. 기본 `none` — `gpt-6.1-terra`는 Chat Completions에서 도구를 쓸 때 `none`만 받음. 추론 설정을 받지 않는 모델(`gpt-4.1-mini` 등)로 바꾸면 빈 값으로 둠 |
 | `FINLIFE_API_KEY` | ✅ | 금감원 공시 API. 없으면 금리 비교 도구가 안내 문구를 반환하고, 색인 배치도 공시 소스를 건너뜀 |
 | `DATA_GO_KR_API_KEY` | 선택 | 서민금융상품기본정보·보조금24 수집. 없으면 배치가 이 두 소스만 건너뜀 (기금e든든 CSV는 키 없이 수집) |
 | `DATABASE_URL` | 선택 | PostgreSQL(예: [Neon](https://neon.com) 무료 티어) 연결 문자열. pgvector 확장은 색인 배치가 활성화. **비우면 SQLite로 동작**하며 조건 검색과 체크포인트 영속화만 꺼짐 |

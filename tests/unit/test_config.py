@@ -6,6 +6,7 @@ from app.core.config import Settings, get_settings
 _ENV_KEYS = (
     "OPENAI_API_KEY",
     "OPENAI_MODEL",
+    "OPENAI_REASONING_EFFORT",
     "FINLIFE_API_KEY",
     "DATA_GO_KR_API_KEY",
     "LANGSMITH_TRACING",
@@ -30,7 +31,8 @@ def clean_env(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_기본값은_빈_키와_기본_모델을_가진다(clean_env: None) -> None:
     settings = SettingsWithoutDotenv()
     assert settings.openai_api_key == ""
-    assert settings.openai_model == "gpt-5-mini"
+    assert settings.openai_model == "gpt-6.1-terra"
+    assert settings.openai_reasoning_effort == "none"
     assert settings.finlife_api_key == ""
     assert settings.data_go_kr_api_key == ""
     assert settings.langsmith_tracing is False
