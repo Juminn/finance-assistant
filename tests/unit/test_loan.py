@@ -5,6 +5,7 @@ import respx
 
 from app.tools.finlife import BANK, BASE_URL, CREDIT_FINANCE
 from app.tools.loan import (
+    CreditLoan,
     format_credit_loans,
     format_secured_loans,
     search_credit_loans,
@@ -246,3 +247,97 @@ def test_신용대출도_기본값이_전_권역이다() -> None:
         loans = search_credit_loans(client, api_key="key", top_n=5)
 
     assert [loan.bank for loan in loans] == ["가카드", "가은행"]  # 평균금리 낮은 순
+
+
+def credit_base(fin_co_no: str, cd: str, bank: str, name: str, type_code: str) -> dict[str, Any]:
+    type_names = {"1": "일반신용대출", "2": "마이너스한도대출", "3": "장기카드대출(카드론)"}
+    return loan_base(
+        fin_co_no,
+        cd,
+        bank,
+        name,
+        crdt_prdt_type=type_code,
+        crdt_prdt_type_nm=type_names[type_code],
+    )
+
+
+def credit_option(fin_co_no: str, cd: str, type_code: str, rate_avg: float) -> dict[str, Any]:
+    return {
+        "fin_co_no": fin_co_no,
+        "fin_prdt_cd": cd,
+        "crdt_prdt_type": type_code,
+        "crdt_lend_rate_type": "A",
+        "crdt_lend_rate_type_nm": "대출금리",
+        "crdt_grad_avg": rate_avg,
+        "crdt_grad_1": rate_avg - 1,
+    }
+
+
+@respx.mock
+def test_신용대출은_고른_종류끼리만_비교한다() -> None:
+    # 카드론은 금리가 높아서, 종류를 가리지 않으면 상위 목록에서 늘 잘린다
+    data = payload(
+        base_rows=[
+            credit_base("A", "P1", "가은행", "가신용대출", "1"),
+            credit_base("B", "P2", "나은행", "나마이너스", "2"),
+            credit_base("K", "C1", "가카드", "장기카드대출", "3"),
+            credit_base("L", "C2", "나카드", "장기카드대출", "3"),
+        ],
+        option_rows=[
+            credit_option("A", "P1", "1", 5.5),
+            credit_option("B", "P2", "2", 6.1),
+            credit_option("K", "C1", "3", 14.2),
+            credit_option("L", "C2", "3", 13.1),
+        ],
+    )
+    respx.get(CREDIT_URL).mock(return_value=httpx.Response(200, json=data))
+
+    with httpx.Client() as client:
+        everything = search_credit_loans(client, api_key="key", top_n=2)
+        general = search_credit_loans(client, api_key="key", loan_type="일반신용대출", top_n=2)
+        overdraft = search_credit_loans(client, api_key="key", loan_type="마이너스통장", top_n=2)
+        card = search_credit_loans(client, api_key="key", loan_type="카드론", top_n=2)
+
+    assert [loan.bank for loan in everything] == ["가은행", "나은행"]
+    assert [loan.bank for loan in general] == ["가은행"]
+    assert [loan.bank for loan in overdraft] == ["나은행"]
+    assert [(loan.bank, loan.rate_avg) for loan in card] == [("나카드", 13.1), ("가카드", 14.2)]
+
+
+@respx.mock
+def test_상품코드가_같아도_대출_종류가_다르면_따로_비교한다() -> None:
+    # 실제 공시에 있는 모양 — 한 은행이 마이너스통장과 카드론에 같은 상품코드를 쓴다
+    data = payload(
+        base_rows=[
+            credit_base("A", "P1", "가은행", "가마이너스", "2"),
+            credit_base("A", "P1", "가은행", "가카드론", "3"),
+        ],
+        option_rows=[credit_option("A", "P1", "2", 7.42), credit_option("A", "P1", "3", 11.68)],
+    )
+    respx.get(CREDIT_URL).mock(return_value=httpx.Response(200, json=data))
+
+    with httpx.Client() as client:
+        everything = search_credit_loans(client, api_key="key")
+        card = search_credit_loans(client, api_key="key", loan_type="카드론")
+
+    assert [(loan.name, loan.rate_avg) for loan in everything] == [
+        ("가마이너스", 7.42),
+        ("가카드론", 11.68),
+    ]
+    assert [(loan.name, loan.rate_avg) for loan in card] == [("가카드론", 11.68)]
+
+
+def test_신용대출_포맷은_고른_종류를_밝힌다() -> None:
+    loan = CreditLoan(
+        bank="가카드",
+        name="장기카드대출",
+        product_type="장기카드대출(카드론)",
+        rate_avg=13.1,
+        rate_best=12.1,
+        disclosure_month="202612",
+    )
+    assert "카드론 평균금리" in format_credit_loans([loan], loan_type="카드론")
+    assert "개인신용대출 평균금리" in format_credit_loans([loan])
+    assert "조회된 마이너스통장 상품이 없습니다" in format_credit_loans(
+        [], loan_type="마이너스통장"
+    )

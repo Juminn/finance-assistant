@@ -18,6 +18,7 @@ from app.tools.deposit import format_deposit_products, search_deposit_products
 from app.tools.finlife import FinlifeError
 from app.tools.gov24 import CATEGORY as SUPPORT_CATEGORY
 from app.tools.loan import (
+    CreditLoanType,
     format_credit_loans,
     format_secured_loans,
     search_credit_loans,
@@ -99,15 +100,19 @@ def compare_rent_loans(top_n: int = 5) -> str:
 
 
 @tool
-def compare_credit_loans(top_n: int = 5) -> str:
+def compare_credit_loans(top_n: int = 5, loan_type: CreditLoanType = "전체") -> str:
     """개인신용대출 상품을 평균금리가 낮은 순으로 비교한다. 은행·저축은행·카드사 등을 함께 본다.
+
+    카드론이나 마이너스통장의 금리를 물으면 loan_type으로 그 종류만 골라 비교한다.
 
     Args:
         top_n: 상위 몇 개 상품을 보여줄지.
+        loan_type: 비교할 대출 종류. 그냥 신용대출이라고만 물으면 전체로 둔다.
     """
     return _with_client(
         lambda client, key: format_credit_loans(
-            search_credit_loans(client, api_key=key, top_n=top_n)
+            search_credit_loans(client, api_key=key, loan_type=loan_type, top_n=top_n),
+            loan_type=loan_type,
         )
     )
 
