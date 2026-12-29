@@ -15,7 +15,7 @@ from app.agents.graph import (
     router,
     run_worker,
 )
-from app.agents.prompts import OUT_OF_SCOPE_REPLY
+from app.agents.prompts import OUT_OF_SCOPE_REPLY, ROUTER_SYSTEM
 from app.core.config import Settings
 
 
@@ -123,6 +123,23 @@ def test_거절_문구는_대신_할_수_있는_일을_안내한다() -> None:
     # 그냥 거절만 하면 사용자가 다음에 뭘 물어야 할지 알 수 없다
     assert "정기예금" in OUT_OF_SCOPE_REPLY
     assert "대출" in OUT_OF_SCOPE_REPLY
+
+
+def test_분류_프롬프트는_라벨_규칙에_나오는_상품을_모두_말한다() -> None:
+    # evals/README.md의 정답 규칙에만 있고 프롬프트에 없는 상품은 모델이 추측해야 한다.
+    # 모델을 바꾸자 카드론·청약통장 질문이 general로 새면서 드러난 구멍이다
+    products = (
+        "청년미래적금",
+        "청년내일저축계좌",
+        "청약통장",
+        "마이너스통장",
+        "카드론",
+        "햇살론",
+        "디딤돌",
+        "버팀목",
+        "보금자리론",
+    )
+    assert [name for name in products if name not in ROUTER_SYSTEM] == []
 
 
 def test_general_프롬프트는_조회_불가_상품의_추천을_막는다() -> None:
