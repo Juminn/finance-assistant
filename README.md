@@ -14,7 +14,7 @@
 
 | 단위 테스트 | 통합 테스트 | 의도분류 골든셋 | 외부 데이터 소스 | 색인 상품 문서 | 에이전트 도구 |
 | :---: | :---: | :---: | :---: | :---: | :---: |
-| 212 | 6 | 114문항 | 4 | 1,964 (2026-09-03) | 6 |
+| 216 | 6 | 114문항 | 4 | 1,964 (2026-09-03) | 6 |
 
 <p align="center">
   <img src="docs/images/demo.png" alt="1년 정기예금 금리 비교 답변 화면" width="820">
@@ -301,9 +301,9 @@ SQLAlchemy `pool_pre_ping`과 psycopg 풀의 `check_connection`으로 끊긴 커
 
 | 항목 | 내용 |
 | --- | --- |
-| 단위 테스트 | 212개 — 외부 HTTP는 `respx`로 mock, DB는 SQLite in-memory. 오프라인·10초 남짓에 완료 |
+| 단위 테스트 | 216개 — 외부 HTTP는 `respx`로 mock, DB는 SQLite in-memory. 오프라인·10초 남짓에 완료 |
 | 통합 테스트 | 6개 — 실 API·실 pgvector 대상, `-m integration`으로만 실행. 키·DB가 없으면 skip |
-| 의도분류 eval | 골든셋 114문항 (`core` 75 · `boundary` 39, 멀티턴 6). 로컬에서 수동 실행 (API 비용 때문에 CI 미포함). `core` 90% 미달 시 exit 1이지만 머지 조건으로 강제하지는 않음 |
+| 의도분류 eval | 골든셋 114문항 (`core` 75 · `boundary` 39, 멀티턴 6)과 프롬프트 튜닝에 쓰지 않는 확인용 130문항 (`core` 94 · `boundary` 36). 로컬에서 수동 실행 (API 비용 때문에 CI 미포함). `core` 90% 미달 시 exit 1이지만 머지 조건으로 강제하지는 않음 |
 | 정적 검사 | `ruff` (E·F·W·I·UP·B·SIM·C4·RUF), `pyright` (strict 모드, `pyproject.toml` 설정) |
 | CI | GitHub Actions — PR과 `main` push마다 lint → format check → typecheck → unit test |
 | pre-commit | Python 파일이 포함된 커밋마다 ruff check → ruff format → pyright → pytest(unit) |
@@ -321,22 +321,23 @@ SQLAlchemy `pool_pre_ping`과 psycopg 풀의 `check_connection`으로 끊긴 커
 ### 의도분류 eval
 
 ```bash
-uv run python evals/run_evals.py          # 프롬프트·그래프를 바꾸면 로컬에서 실행
-uv run python evals/run_evals.py --trace  # 오답 원인을 LangSmith로 추적할 때만
+uv run python evals/run_evals.py            # 프롬프트·그래프를 바꾸면 로컬에서 실행
+uv run python evals/run_evals.py --holdout  # 튜닝에 쓰지 않은 문항으로 과적합 확인
+uv run python evals/run_evals.py --trace    # 오답 원인을 LangSmith로 추적할 때만
 ```
 
-2026-12-29 로컬 실행 결과 (`gpt-6.1-terra`, 프롬프트 커밋 `11ad45c`, 3회 실행 중 첫 번째. 저장소에 결과 파일은 두지 않음):
+2026-12-30 로컬 실행 결과 (`gpt-6.1-terra`, 골든셋. 저장소에 결과 파일은 두지 않음):
 
 ```
-전체 정확도: 94.7% (108/114)
+전체 정확도: 96.5% (110/114)
 
   tier별
-    core       96.0% (72/75)
+    core       98.7% (74/75)
     boundary   92.3% (36/39)
 
   정답 라벨별 (core)
-    deposit    92.0% (23/25)
-    loan       95.7% (22/23)
+    deposit    96.0% (24/25)
+    loan      100.0% (23/23)
     general   100.0% (19/19)
     out_of_scope 100.0% (8/8)
 
@@ -350,7 +351,11 @@ core 기준(90%) 통과.
 - `out_of_scope`는 거절 누락과 과잉거절 **양방향**을 함께 채점합니다.
 - eval은 그래프 전체가 아니라 `router` 노드를 직접 호출합니다. 멀티턴 문항의 `history`는 실제
   서비스에서 router가 받는 것과 같은 사람·AI 텍스트 목록이라 입력 모양이 같습니다.
-- 분류기는 비결정적이라 오답 수가 실행마다 달라질 수 있습니다 (같은 날 3회 실행: `core`는 70~72/75, `boundary`는 3회 모두 36/39).
+- 같은 문항으로 프롬프트를 고치고 채점하면 점수가 그 문항에 맞춰집니다. 그래서 튜닝에 쓰지 않는
+  확인용 묶음(`evals/holdout.jsonl`)을 `--holdout`으로 따로 채점하고, 오답은 문항 없이 건수만
+  출력합니다. 같은 날 결과는 130/130이지만, 프롬프트를 고친 쪽이 문항도 만들어 후한 점수일 수 있습니다.
+- 분류기는 비결정적이라 오답 수가 실행마다 달라질 수 있습니다 (같은 날 3회 실행: `core`는 74~75/75,
+  `boundary`는 36~37/39, 확인용 묶음은 3회 모두 130/130).
   프롬프트를 고칠 때는 흔들리는 문항을 변경 전후로 여러 번 돌려 비교합니다.
 - eval이 채점하는 것은 의도뿐입니다. 워커가 어떤 도구를 몇 번 호출했는지(예: 정책 적금 질문에서
   조건 검색을 함께 부르는지)는 채점하지 않습니다.
@@ -394,7 +399,7 @@ app/
   batch/     카탈로그 수집 → 변경분 임베딩 → 색인 (sync_catalog)
   api/       FastAPI 앱, 챗·이력 라우터
 web/         정적 채팅 UI (빌드 없음, 외부 라이브러리 없음)
-evals/       의도분류 골든셋(golden.jsonl)과 채점 스크립트
+evals/       의도분류 골든셋(golden.jsonl)·확인용 묶음(holdout.jsonl)과 채점 스크립트
 docs/images/ README 스크린샷
 tests/
   unit/        mock 기반, 오프라인
@@ -409,7 +414,7 @@ tests/
 | 통합 테스트 | `uv run pytest -m integration` |
 | 린트 / 포맷 | `uv run ruff check --fix .` · `uv run ruff format .` |
 | 타입체크 | `uv run pyright` |
-| 의도분류 eval | `uv run python evals/run_evals.py` |
+| 의도분류 eval | `uv run python evals/run_evals.py` (확인용 묶음은 `--holdout`) |
 | 상품 색인 배치 | `uv run python -m app.batch.sync_catalog` |
 | pre-commit 설치 | `uv run pre-commit install` |
 
